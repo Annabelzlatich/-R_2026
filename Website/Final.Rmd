@@ -1,0 +1,121 @@
+---
+title: "Final"
+output: html_document
+date: "2026-12-17"
+---
+
+```{r message=FALSE, warning=FALSE}
+#Packages
+library(ggplot2)
+library(dplyr)
+library(readxl)
+library(tidyverse)
+library(lessR)
+library(readxl)
+library(BSDA)
+library(RVAideMemoire) # shapiro.test
+library(car) # ncvTest
+library(coin) # effect size
+library(rstatix)
+
+```
+```{r}
+#ANOVA
+data<- read.csv("insect_richness.csv")
+head(data)
+
+one.way<- aov(Richness~urbanName,
+              data=data, var.equal=TRUE)
+summary(one.way)
+#Df=3, Sum Sq=1944, Mean Sq=647.9, F value=4.898, Pr(>F)=0.00254
+
+anova_summary <- summary(one.way)
+
+ss_between<- anova_summary[[1]][["Sum Sq"]][1]
+ss_total<-sum(anova_summary[[1]][["Sum Sq"]])
+r_squared<- ss_between/ss_total
+print(r_squared)
+0.0586
+
+plot(one.way,2
+)
+shapiro.test(residuals(one.way))
+#p-value=0.003671
+
+plot(one.way, 1)
+
+bartlett.test(Richness~urbanName, data=data)
+#Bartlett's K-squared = 1.2091, df = 3, p-value = 0.7508
+
+post_test<- TukeyHSD(one.way)
+post_test
+plot(post_test)
+
+##We investigated insect richness among different land-use types to test if there was a difference in richness by the land types.A One-way ANOVA was used and determined there is a significant difference in richness per land-type (F(df1, df2)=4.898,p-value=0.003671,r^2=0.0586,df=3) The Natural-Dense land type had the largest mean out of all possible outcomes, suburban-natural had the smallest. This indicates that of all land types, Natural-dense would have the most insect species richness suggesting that different land-types have an influence on richness.
+```
+
+```{r}
+#Correlation
+data<- read.csv("fish_guppies.csv")
+head(data)
+
+shapiro.test(data$sonAttractiveness) #p-value=0.5329
+shapiro.test(data$fatherOrnamentation)
+#p-value=0.097171
+
+test<-cor.test(data$fatherOrnamentation,
+               data$sonAttractiveness,
+               method="spearman")
+test
+  #p-value=0.0002144
+  #rho=0.5792287
+
+rho<-test$estimate
+R_squared<-rho^2
+R_squared
+#rho^2=0.3355059
+
+p_value<-test$p.value
+p_value #=0.002143522
+
+ggplot(data, aes(x=fatherOrnamentation, y=sonAttractiveness))+
+  geom_line()+
+  geom_point()+
+  geom_smooth()+
+  labs(x="Male Attractivness", y="Offspring Survival", title="")+
+  annotate("text", x=1.5, y=1.5,
+           label=paste("Spearman's correlation=", round(rho, 2), "\n",
+                       "p=", format.pval(p_value)),
+           hjust=1, vjust=0)
+
+##We set out to examine the relationship beteen male sexual attrativness and offspring survival in guppies (Poecilia reticulata). A Spearman's rho correlation identified a signifigant correlation(rho(36)=0.579, p<0.0021435, r^2=0.335). This indicatesthat of all factors that influence guppie survival, the attractivness of a single male can account for 33.5% of the variability witnessed. The informattion suggests that male attractivness has contributed to the survival rate of offspring in Poecilia reticulata. 
+```
+
+
+```{r}
+#t.test
+data<- read.csv("chap12e3HornedLizards.csv")
+head(data)
+
+t.test(filter(data, Survival== "living" )$squamosalHornLength,
+       filter(data, Survival== "killed")$squamosalHornLength,
+       alternative = "two.sided",
+       mu=0,
+       paired= FALSE,
+       var.equal = TRUE)
+#t=4.3494, df = 182, p-value =0.0000227
+
+cohens_d(squamosalHornLength ~ Survival, data=data)
+
+##We tested to see if there was a significant difference in squamosal Horn Length between living and killed flat-tailed horned lizards (Phrynosoma mcallii). Using a two-tailed independent t-test to compare horn length from 185 total samples, we found a significant and meaningful difference between survivabilities (t(185)=4.3494, p<2.27 X 10^-5, ES=-0.8592) This indicates that living P. mcallii with longer horns may deter predation from loggerhead shrikes.
+```
+
+
+```{r}
+
+
+```
+
+
+
+
