@@ -36,8 +36,9 @@ output:
 ```{r echo=T, warning=F, message=F}
 library(ggplot2)
 library(palmerpenguins)
-
-
+library(prettydoc)
+install.packages("palmerpenguins")
+install.packages("prettydoc")
 ```
 
 
@@ -61,3 +62,4 @@ library(palmerpenguins)
 ## Exam
 
 ### [Midterm](Website/Midterm.html)
+### [Final](Website/Final.html)
